@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('dist/workspace.js','utf8');
+let desktop=true,active=false;
+const board={prepend(n){n.parentElement=this}},editor={prepend(n){n.parentElement=this},classList:{toggle(k,v){active=v}}};
+let reference={parentElement:board};
+const context={app:{querySelector(s){return s==='.reference'?reference:s==='.editor-panel'?editor:board}},window:{matchMedia(){return {matches:desktop}}}};
+vm.createContext(context);vm.runInContext(source.slice(source.indexOf('function placeReference(){'),source.indexOf("window.addEventListener('resize'")),context);
+vm.runInContext('placeReference()',context);assert.equal(reference.parentElement,editor);assert.equal(active,true);
+desktop=false;vm.runInContext('placeReference()',context);assert.equal(reference.parentElement,board);assert.equal(active,false);
+reference=null;desktop=true;vm.runInContext('placeReference()',context);assert.equal(active,false);
+console.log('Reference relocation: desktop, portrait and no-reference passed.');

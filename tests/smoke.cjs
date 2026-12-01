@@ -1,0 +1,6 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const elements=new Map();const element=()=>({innerHTML:'',textContent:'',append(){}});
+const context={document:{getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element},window:{},localStorage:{getItem(){return null},setItem(){}},console};
+vm.createContext(context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
+vm.runInContext(`for(const l of levels){if(l.target.length!==l.n*l.n)throw Error('dimensions');openLevel(l.id);if(l.program){program=[];l.target.forEach((v,i)=>{if(v&&(!l.sym||i%l.n>=l.n/2)){program.push({type:'goto',value:i},{type:'color',value:v},{type:'paint'})}});run();if(board.some((v,i)=>v!==l.target[i]))throw Error('solution '+l.id)}if(l.sym)for(let y=0;y<l.n;y++)for(let x=0;x<l.n/2;x++)if(l.target[y*l.n+x]!==l.target[y*l.n+l.n-1-x])throw Error('symmetry')};openLevel(6);program=[{type:'paint'},{type:'move',dir:'right'},{type:'paint'}];run();const result=JSON.stringify(board);reset();step();step();step();if(JSON.stringify(board)!==result)throw Error('step mismatch');`,context);
+console.log('18 challenges: dimensions, executable reference solutions, symmetry and step execution passed.');
