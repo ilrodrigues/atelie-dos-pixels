@@ -12,7 +12,7 @@ function placeReference(){
  const editor=app.querySelector('.editor-panel');
  const board=app.querySelector('.board-panel');
  if(!editor||!board)return;
- const desktop=window.matchMedia('(min-width:901px) and (min-height:600px)').matches;
+ const desktop=window.matchMedia('(min-width:780px)').matches;
  editor.classList.toggle('has-reference',Boolean(reference&&desktop));
  if(reference){const parent=desktop?editor:board;if(reference.parentElement!==parent)parent.prepend(reference)}
 }
